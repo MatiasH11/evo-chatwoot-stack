@@ -1,0 +1,39 @@
+services:
+  api:
+    container_name: evolution_api
+    image: evoapicloud/evolution-api:latest
+    restart: always
+    ports:
+      - "8080:8080"
+    volumes:
+      - evolution_instances:/evolution/instances
+    networks:
+      - shared_network
+    env_file:
+      - .env
+    expose:
+      - "8080"
+    labels:
+      - "traefik.enable=true"
+      # HTTP Router (for IP-based access)
+      - "traefik.http.routers.evolution.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.evolution.entrypoints=web"
+      - "traefik.http.services.evolution.loadbalancer.server.port=8080"
+
+  # Frontend comentado - tiene bug de nginx con must-revalidate
+  # Usar http://localhost:8080/manager en su lugar
+  # frontend:
+  #   container_name: evolution_frontend
+  #   image: evoapicloud/evolution-manager:latest
+  #   restart: always
+  #   ports:
+  #     - "3000:80"
+  #   networks:
+  #     - shared_network
+
+volumes:
+  evolution_instances:
+
+networks:
+  shared_network:
+    external: true
